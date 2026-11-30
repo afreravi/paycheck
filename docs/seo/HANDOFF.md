@@ -23,8 +23,19 @@ diverge from `dist/wp/state/*`. Edit the live pages through the WordPress REST A
 ## WordPress access
 
 - Base: `https://afreetools.com/wp-json/wp/v2/pages`
-- User: `openhands-audit`
-- Auth: Basic, password from the secret `wp_app_password` (app password)
+- Auth: HTTP Basic. Username is the WordPress **login name** of the account that
+  owns the application password. Password comes from the secret `wp_app_password`.
+- The username is NOT `openhands-audit` unless a user by that login actually exists.
+  `openhands-audit` was the *label* given to an application password on the owner's
+  own account, and using it as the username produced 401 on every endpoint.
+  Ask the owner for the login name, or read it from Users -> All Users.
+- Pre-flight before touching any page:
+  `curl -u "USER:PASS" https://afreetools.com/wp-json/wp/v2/users/me`
+  must return JSON containing `"id"`. A 401 means the credential is wrong — stop,
+  do not attempt the edits, do not report success.
+- The account needs `edit_pages` (Editor or Administrator).
+- Note: the host WAF returns HTML 403 for `/wp-json/wp/v2/users` and
+  `/wp-login.php`. Those being blocked is normal here; `/wp-json/wp/v2/pages` works.
 - Page slugs: the 34 under `/finance/paycheck-calculator/<slug>`
 
 ## Method
