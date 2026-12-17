@@ -8,6 +8,20 @@ A US-only paycheck / take-home pay calculator for [afreetools.com](https://afree
 
 > **Data status, in one line:** federal records use real IRS Rev. Proc. figures. State records are now three-tier: **3 verified** against primary law (VA, NC, FL), **48 transcribed** from the Tax Foundation's 2026 bracket table, and none left on the old three-band approximation. See [Accuracy and data verification](#accuracy-and-data-verification) for what the secondary tier does and does not model.
 
+## Finance decision tools
+
+The repo also contains four standalone finance decision tools built on the same tax
+engine and state data:
+
+- **Job Offer Comparison** — take-home pay, 401(k) match, health premium, commute and cost of living.
+- **Salary Needed to Live** — reverse paycheck from a monthly budget and state.
+- **Rent Affordability** — recommended maximum rent from take-home pay, debt and savings.
+- **Debt Payoff** — snowball vs avalanche with minimums, extra payments and payoff dates.
+
+These are **not WordPress Pages**. `node tools/build.mjs` emits self-contained HTML
+for each one under `dist/tools/`, for review and separate deployment. See
+[docs/FINANCE-TOOLS.md](docs/FINANCE-TOOLS.md).
+
 ## Status
 
 Phase 1 MVP implementation. See `docs/` for the full specification set.
@@ -17,6 +31,7 @@ Phase 1 MVP implementation. See `docs/` for the full specification set.
 | `docs/PRD-paycheck-calculator-phase1.md` | Scope, personas, acceptance criteria |
 | `docs/KEYWORD-CONTENT-MAP-paycheck-calculator.md` | SEO terms, state waves, internal linking |
 | `docs/TAX-DATA-SCHEMA-AND-FIXTURE-SPEC.md` | Data schema, engine contract, fixture spec, update runbook |
+| `docs/FINANCE-TOOLS.md` | Four decision tools: formulas, inputs, limits and build |
 
 ## Scope (Phase 1)
 
@@ -49,14 +64,25 @@ src/
   ui/
     calculator-ui.js                  mount(root, deps) — framework-free
     calculator.css                    Mobile-first styles
+    bootstrap-shim.css                Standalone-only Bootstrap shim
+  tools/
+    job-offer-comparison.js           Pure job-offer comparison
+    salary-needed-to-live.js          Reverse paycheck solver
+    rent-affordability.js             Net-income rent rule
+    debt-payoff.js                    Snowball vs avalanche simulator
+    finance-tools-ui.js               Templates + mounts for the four tools
+    finance-tools.css                 Tool-specific styles
 test/
   calculator.test.js                  Golden fixtures + invariants
+  finance-tools.test.js               Finance tool logic + artifact checks
   fixtures/examples.json              Reviewed expected values
 tools/
-  build.mjs                           Bundles a standalone embeddable HTML file
+  build.mjs                           Bundles standalone pages + WordPress artifacts
+  build-finance-tools.mjs             Bundles the four standalone finance tools
   generate-state-data.mjs             Regenerates state JSON from the rate table
 dist/
   paycheck-calculator.html            Self-contained, no external requests
+  tools/*.html                        Four standalone finance decision tools
 ```
 
 Two principles drive the layout, per the tax-data spec:
@@ -106,7 +132,7 @@ Load-bearing. Do not reorder. See spec §7.2.
 
 | Check | Catches |
 |---|---|
-| `node tools/build.mjs` + artifact existence | A build that silently produces nothing |
+| `node tools/build.mjs` + artifact existence | A build that silently produces nothing, including the four finance tools |
 | No CDN references in `dist/` | The standalone file depending on a third party |
 | `node --test test/*.test.js` | Golden fixture drift and calculation invariants |
 | `php -l dist/wp/4-enqueue-snippet.php` | A PHP syntax error that would white-screen the site |
@@ -116,8 +142,9 @@ Load-bearing. Do not reorder. See spec §7.2.
 ## Development
 
 ```bash
-npm test              # golden fixtures + invariants
-node tools/build.mjs  # rebuild dist/paycheck-calculator.html
+npm test                              # all tests, including finance tools
+node tools/build.mjs                  # rebuild dist/ (paycheck + WordPress + finance tools)
+node tools/build-finance-tools.mjs    # rebuild only dist/tools
 node tools/generate-state-data.mjs
 ```
 
@@ -169,10 +196,12 @@ with no engine edits.
 
 ## Deployment
 
-Two targets.
-
 **Standalone** — `dist/paycheck-calculator.html` is one self-contained file (data, engine,
 UI inlined, no external requests). Host it anywhere.
+
+**Finance decision tools (standalone)** — `dist/tools/*.html` are self-contained pages
+for the four decision tools. They are **not WordPress Pages**. Host them anywhere or
+use them as review artifacts.
 
 **WordPress** (afreetools.com) — see **[docs/WORDPRESS-INTEGRATION.md](docs/WORDPRESS-INTEGRATION.md)**
 for the full step-by-step. Summary:

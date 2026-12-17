@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "nod
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { STATE_PAGES, renderStatePage, renderCombinedStateSnippet, money } from "./state-pages.mjs";
+import { buildFinanceTools } from "./build-finance-tools.mjs";
 import { calculate } from "../src/engine/calculator.js";
 import { getFederal, getState, getStateList } from "../src/engine/data.js";
 
@@ -141,49 +142,7 @@ writeFileSync(join(DIST, "paycheck-engine.js"), engineBundle);
 // The standalone file has no Bootstrap, so this shim covers only the classes the
 // calculator markup actually uses. WordPress gets the real Bootstrap 4.6.2 from
 // the theme and ignores this entirely.
-const BOOTSTRAP_SHIM = `
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; color: #221f28; }
-.row { display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px; }
-.row > [class*="col-"] { position: relative; width: 100%; padding-right: 15px; padding-left: 15px; }
-.col-12 { flex: 0 0 100%; max-width: 100%; }
-@media (min-width: 768px) {
-  .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
-  .col-md-6 { flex: 0 0 50%; max-width: 50%; }
-}
-.form-group { margin-bottom: 1rem; }
-label { display: inline-block; margin-bottom: .5rem; }
-.form-control { display: block; width: 100%; height: calc(1.5em + .75rem + 2px); padding: .375rem .75rem; }
-.custom-select { display: block; width: 100%; height: calc(1.5em + .75rem + 2px); padding: .375rem 1.75rem .375rem .75rem; }
-.input-group { position: relative; display: flex; flex-wrap: wrap; align-items: stretch; width: 100%; }
-.input-group > .form-control { position: relative; flex: 1 1 auto; width: 1%; min-width: 0; margin-bottom: 0; }
-.input-group-prepend, .input-group-append { display: flex; }
-.input-group-prepend { margin-right: -1px; }
-.input-group-append { margin-left: -1px; }
-.input-group-text { display: flex; align-items: center; padding: .375rem .75rem; margin-bottom: 0; white-space: nowrap; }
-.input-group > .input-group-prepend > .input-group-text { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.input-group > .input-group-append > .input-group-text { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.btn { display: inline-block; font-weight: 400; text-align: center; vertical-align: middle; user-select: none; border: 1px solid transparent; }
-.btn-block { display: block; width: 100%; }
-.btn-lg { padding: .5rem 1rem; font-size: 1.25rem; line-height: 1.5; border-radius: .3rem; }
-.table { width: 100%; margin-bottom: 1rem; border-collapse: collapse; }
-.table td, .table th { padding: .75rem; vertical-align: top; border-top: 1px solid #e8e2f0; }
-.table-sm td, .table-sm th { padding: .3rem; }
-.table-responsive { display: block; width: 100%; overflow-x: auto; }
-.text-right { text-align: right !important; }
-.text-muted { color: #6a6673 !important; }
-.small { font-size: 80%; }
-.font-weight-bold { font-weight: 700 !important; }
-.text-uppercase { text-transform: uppercase !important; }
-.h6 { font-size: 1rem; }
-.mb-0 { margin-bottom: 0 !important; }
-.mb-2 { margin-bottom: .5rem !important; }
-.mb-3 { margin-bottom: 1rem !important; }
-.mb-4 { margin-bottom: 1.5rem !important; }
-.mt-2 { margin-top: .5rem !important; }
-.mt-3 { margin-top: 1rem !important; }
-.mt-4 { margin-top: 1.5rem !important; }
-`;
+const BOOTSTRAP_SHIM = read("src/ui/bootstrap-shim.css");
 
 const html = `<!doctype html>
 <html lang="en">
@@ -536,3 +495,4 @@ for (const { cfg, out, base } of stateArtifacts) {
   console.log(`  dist/wp/state/${base}-page.html (${cfg.name}, net ${money(out.example.net_per_period)}/${cfg.example.pay_frequency})`);
 }
 console.log(`  dist/wp/state/state-paycheck-enqueue-snippet.php (all ${STATE_PAGES.length} state page(s))`);
+for (const t of buildFinanceTools()) console.log(`  dist/tools/${t.id}.html`);
