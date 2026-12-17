@@ -1,0 +1,62 @@
+/* Finance decision tools. Builds on calculator.css (brand palette + components). */
+
+.ft-form { max-width: 100%; }
+.ft-result { max-width: 100%; }
+
+.ft-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 768px) {
+  .ft-grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
+.ft-card {
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  padding: 1rem;
+  background: #fff;
+}
+.ft-offer { background: var(--brand-wash); border-color: var(--brand-edge); }
+.ft-debt-row { padding: .75rem 1rem; }
+.ft-debt-row .mb-3 { margin-bottom: .5rem !important; }
+
+.ft-winner {
+  border-left: 4px solid var(--good);
+  background: #f3fbf6;
+  padding: .75rem 1rem;
+  border-radius: .3rem;
+}
+.ft-good { color: var(--good); }
+.ft-bad { color: var(--bad); }
+
+.ft-pill {
+  display: inline-block;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: var(--brand-wash);
+  color: var(--brand-deep);
+}
+
+.ft-note {
+  border-left: 3px solid var(--brand-edge);
+  padding-left: .75rem;
+}
+.ft-disclaimer {
+  border-left: 3px solid var(--brand-edge);
+  padding-left: .75rem;
+}
+
+.ft-table td, .ft-table th { font-variant-numeric: tabular-nums; }
+.ft-table thead th { white-space: nowrap; }
+.ft-scroll { overflow-x: auto; }
+.ft-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.ft-row { display: flex; justify-content: space-between; gap: 1rem; }
+.ft-muted { color: var(--muted); }
+.ft-mono { font-variant-numeric: tabular-nums; }
+
+.ft-result .stat-value { font-size: 1.9rem; }
+.ft-result .pc-math ol { margin-top: .75rem; }
+.ft-result .pc-math li { margin-bottom: .4rem; }
+
+.ft-form .section-kicker { margin-top: .25rem; }
+.ft-form .ft-card .section-kicker { border-left-color: var(--brand-bright); }

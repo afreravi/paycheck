@@ -6,7 +6,10 @@
 <title>Paycheck Calculator — Take-Home Pay After Taxes</title>
 <meta name="description" content="Free US paycheck calculator. Estimate your take-home pay after federal income tax, FICA, and state income tax. Covers all 50 states and DC. No signup needed." />
 <style>
-
+/* Minimal Bootstrap 4 shim for standalone tool pages.
+ * WordPress supplies Bootstrap 4.6.2; this file is only for the self-contained
+ * builds. Keep it in sync with the classes used by the tool markup.
+ */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; color: #221f28; }
 .row { display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px; }
@@ -36,18 +39,23 @@ label { display: inline-block; margin-bottom: .5rem; }
 .table-sm td, .table-sm th { padding: .3rem; }
 .table-responsive { display: block; width: 100%; overflow-x: auto; }
 .text-right { text-align: right !important; }
+.text-center { text-align: center !important; }
 .text-muted { color: #6a6673 !important; }
 .small { font-size: 80%; }
 .font-weight-bold { font-weight: 700 !important; }
 .text-uppercase { text-transform: uppercase !important; }
 .h6 { font-size: 1rem; }
 .mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: .25rem !important; }
 .mb-2 { margin-bottom: .5rem !important; }
 .mb-3 { margin-bottom: 1rem !important; }
 .mb-4 { margin-bottom: 1.5rem !important; }
+.mb-5 { margin-bottom: 3rem !important; }
+.mt-1 { margin-top: .25rem !important; }
 .mt-2 { margin-top: .5rem !important; }
 .mt-3 { margin-top: 1rem !important; }
 .mt-4 { margin-top: 1.5rem !important; }
+.mt-5 { margin-top: 3rem !important; }
 
 /* Paycheck calculator styling.
  *

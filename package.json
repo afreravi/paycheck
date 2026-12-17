@@ -5,6 +5,8 @@
   "type": "module",
   "main": "src/engine/index.js",
   "scripts": {
+    "build": "node tools/build.mjs",
+    "build:tools": "node tools/build-finance-tools.mjs",
     "test": "node --test test/*.test.js",
     "generate": "node tools/generate-state-data.mjs"
   },

@@ -6,7 +6,8 @@ dependencies. WordPress serves the tool as a **Page** (not a Post).
 ## Commands
 
 ```bash
-node tools/build.mjs        # regenerate everything in dist/
+node tools/build.mjs        # regenerate everything in dist/, including dist/tools
+node tools/build-finance-tools.mjs   # rebuild only dist/tools
 npm test                    # all tests (test/*.test.js)
 node tools/generate-state-data.mjs   # regenerate src/data/states
 ```
@@ -20,10 +21,13 @@ has PHP, so a broken snippet fails there.
 | Path | What it is |
 |---|---|
 | `src/engine/` | Tax math. `calculator.js`, `data.js`, `states/` |
-| `src/ui/` | Form template + CSS |
-| `tools/build.mjs` | Emits every deployable artifact |
+| `src/ui/` | Form template + CSS; `bootstrap-shim.css` for standalone pages |
+| `src/tools/` | Four finance decision calculators + UI (standalone; not WP Pages) |
+| `tools/build.mjs` | Emits every deployable artifact, including `dist/tools/` |
+| `tools/build-finance-tools.mjs` | Emits the four standalone finance tools |
 | `dist/paycheck-engine.js` | External ES module uploaded to WordPress |
 | `dist/paycheck-calculator.html` | **Standalone page. Never paste into WordPress.** |
+| `dist/tools/*.html` | Four standalone finance decision tools (not WordPress Pages) |
 | `dist/wp/*.html` | Page-body fragments to paste into WordPress |
 | `dist/wp/3a-*.jsonld`, `3b-*.jsonld` | Schema, deliberately one type per file |
 | `dist/wp/4-enqueue-snippet.php` | National: enqueues the engine + prints schema |
@@ -31,7 +35,19 @@ has PHP, so a broken snippet fails there.
 | `dist/wp/state/state-paycheck-enqueue-snippet.php` | **One** snippet for every state page (generated slug registry) |
 | `tools/state-pages.mjs` | `STATE_PAGES` config + state-page renderer |
 | `docs/STATE-PAGES-PLAN.md` | Why state pages are real Pages, and how to add one |
+| `docs/FINANCE-TOOLS.md` | Four decision tools: formulas, inputs, limits and build |
 | `docs/WORDPRESS-INTEGRATION.md` | The deployment runbook |
+
+## Finance decision tools
+
+`src/tools/` contains four standalone tools: job-offer-comparison,
+salary-needed-to-live, rent-affordability and debt-payoff. They reuse `src/engine` and
+`src/data`, keep pure logic in separate modules, and render through
+`finance-tools-ui.js`.
+
+`node tools/build.mjs` emits `dist/tools/*.html` via `tools/build-finance-tools.mjs`.
+These are **not WordPress Pages**; do not add them to `dist/wp` or create WP pages for
+them. Tests live in `test/finance-tools.test.js`.
 
 ## Things that will bite you
 
@@ -80,9 +96,10 @@ inlines `src/ui/calculator.css` (the purple brand palette, shared with the other
 calculators) into the page body. Keep markup Bootstrap-native so the theme does the
 heavy lifting; the CSS file should only hold brand components.
 
-**The standalone build has no Bootstrap.** `tools/build.mjs` prepends a small shim
-covering just the classes the markup uses. If you add a Bootstrap class to
-`calculator-ui.js`, add it to the shim too or the standalone page loses the style.
+**The standalone build has no Bootstrap.** `tools/build.mjs` and
+`tools/build-finance-tools.mjs` prepend `src/ui/bootstrap-shim.css`, which covers just
+the classes the markup uses. If you add a Bootstrap class to `calculator-ui.js` or
+`finance-tools-ui.js`, add it to the shim too or the standalone page loses the style.
 
 **`calculator-ui.js` is the single source of markup.** It is inlined into both the
 standalone page and the engine, and called at build time to server-render the WP

@@ -19,7 +19,11 @@ jobs:
           test -s dist/paycheck-calculator.html
           test -s dist/paycheck-engine.js
           test -s dist/wp/1-paycheck-calculator-page.html
-          if grep -qE 'https?://(cdn|unpkg|jsdelivr|fonts\.googleapis)' dist/paycheck-calculator.html; then
+          test -s dist/tools/job-offer-comparison.html
+          test -s dist/tools/salary-needed-to-live.html
+          test -s dist/tools/rent-affordability.html
+          test -s dist/tools/debt-payoff.html
+          if grep -qE 'https?://(cdn|unpkg|jsdelivr|fonts\.googleapis)' dist/paycheck-calculator.html dist/tools/*.html; then
             echo "::error::Build must not reference external CDNs"; exit 1
           fi
       - name: Run golden fixtures, invariants, and artifact checks
